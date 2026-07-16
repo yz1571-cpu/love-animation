@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Love U Miss Tea</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: 'Georgia', serif;
+}
+
+/* Hearts floating background */
+.hearts-bg {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.heart-float {
+  position: absolute;
+  bottom: -50px;
+  font-size: 20px;
+  animation: floatUp linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+  100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+}
+
+/* Main text */
+.text-container {
+  z-index: 10;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.main-text {
+  font-size: 3.5em;
+  color: #fff;
+  text-shadow: 0 0 20px #ff6b9d, 0 0 40px #ff6b9d, 0 0 60px #ff6b9d;
+}
+
+.main-text .letter {
+  display: inline-block;
+  opacity: 0;
+  animation: letterPop 0.5s ease-out forwards;
+}
+
+@keyframes letterPop {
+  0% { opacity: 0; transform: translateY(30px) scale(0); }
+  60% { transform: translateY(-10px) scale(1.2); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.subtitle {
+  font-size: 1.2em;
+  color: #ffb3c6;
+  margin-top: 15px;
+  opacity: 0;
+  animation: fadeIn 1.5s ease-out 3s forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+/* Character scene */
+.character-scene {
+  z-index: 10;
+  position: relative;
+  width: 300px;
+  height: 300px;
+  margin-top: 20px;
+}
+
+/* Person - redesigned with proper arm connections */
+.person {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: personWalk 2s ease-out forwards;
+  opacity: 0;
+}
+
+@keyframes personWalk {
+  0% { transform: translateX(-250%) translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+/* Head */
+.person .head {
+  width: 50px;
+  height: 50px;
+  background: #ffd5a0;
+  border-radius: 50%;
+  margin: 0 auto 2px auto;
+  position: relative;
+}
+
+.person .head::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  left: 12px;
+  width: 7px;
+  height: 7px;
+  background: #333;
+  border-radius: 50%;
+  box-shadow: 19px 0 0 #333;
+}
+
+.person .head::after {
+  content: '';
+  position: absolute;
+  top: 32px;
+  left: 18px;
+  width: 14px;
+  height: 7px;
+  border-bottom: 2px solid #e74c3c;
+  border-radius: 0 0 50% 50%;
+}
+
+/* Shoulders - anchor point for arms and torso */
+.person .shoulders {
+  position: relative;
+  width: 4px;
+  height: 0;
+  margin: 0 auto;
+}
+
+/* Torso - hangs down from shoulders */
+.person .torso {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 65px;
+  background: #555;
+}
+
+/* Left arm - waving */
+.person .arm-left {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 4px;
+  height: 50px;
+  background: #555;
+  transform-origin: top center;
+  transform: translateX(-50%) rotate(30deg);
+  animation: armWave 1.2s ease-in-out 2.5s infinite alternate;
+}
+
+@keyframes armWave {
+  0% { transform: translateX(-50%) rotate(30deg); }
+  100% { transform: translateX(-50%) rotate(50deg); }
+}
+
+/* Right arm - reaching up and forward holding flowers */
+.person .arm-right {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 4px;
+  height: 50px;
+  background: #555;
+  transform-origin: top center;
+  transform: translateX(-50%) rotate(-55deg);
+}
+
+/* Bouquet at the tip of right arm */
+.bouquet {
+  position: absolute;
+  bottom: -15px;
+  left: -20px;
+  opacity: 0;
+  animation: bouquetAppear 1s ease-out 2.5s forwards;
+}
+
+@keyframes bouquetAppear {
+  0% { opacity: 0; transform: scale(0); }
+  60% { transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Flowers face UP - petals on top */
+.flowers-row {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+}
+
+.flower {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+
+.flower .petal {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff6b9d;
+}
+
+.flower .petal:nth-child(1) { top: 0; left: 6.5px; }
+.flower .petal:nth-child(2) { top: 5px; left: 0; }
+.flower .petal:nth-child(3) { top: 5px; right: 0; }
+.flower .petal:nth-child(4) { bottom: 2px; left: 3px; }
+.flower .petal:nth-child(5) { bottom: 2px; right: 3px; }
+
+.flower .center {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #ffd700;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.flower:nth-child(1) .petal { background: #ff6b9d; }
+.flower:nth-child(2) .petal { background: #ff4757; }
+.flower:nth-child(3) .petal { background: #ff85a2; }
+
+/* Stems bundle */
+.stems {
+  width: 3px;
+  height: 30px;
+  background: #27ae60;
+  margin: 0 auto;
+  border-radius: 2px;
+}
+
+/* Wrapping paper */
+.wrap {
+  width: 40px;
+  height: 20px;
+  background: linear-gradient(135deg, #a8e6cf, #88d8a8);
+  border-radius: 0 0 20px 20px;
+  margin: 0 auto;
+  position: relative;
+  top: -2px;
+}
+
+/* Legs */
+.person .legs {
+  position: relative;
+  width: 50px;
+  height: 55px;
+  margin: 0 auto;
+}
+
+.person .leg {
+  position: absolute;
+  width: 4px;
+  height: 55px;
+  background: #555;
+  top: 0;
+}
+
+.person .leg-left {
+  left: 12px;
+  transform: rotate(8deg);
+  transform-origin: top;
+}
+
+.person .leg-right {
+  right: 12px;
+  transform: rotate(-8deg);
+  transform-origin: top;
+}
+
+/* Sparkles around bouquet */
+.sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffd700;
+  border-radius: 50%;
+  animation: sparkleAnim 1.5s ease-in-out infinite;
+  opacity: 0;
+}
+
+@keyframes sparkleAnim {
+  0%, 100% { opacity: 0; transform: scale(0); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.sparkle:nth-child(1) { top: 30px; left: 30px; animation-delay: 0s; }
+.sparkle:nth-child(2) { top: 15px; right: 40px; animation-delay: 0.4s; }
+.sparkle:nth-child(3) { top: 55px; right: 20px; animation-delay: 0.8s; }
+.sparkle:nth-child(4) { top: 70px; left: 20px; animation-delay: 1.2s; }
+.sparkle:nth-child(5) { top: 10px; left: 50%; animation-delay: 0.6s; }
+
+/* Pulsing heart above character */
+.love-heart {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2em;
+  opacity: 0;
+  animation: heartPulse 1.5s ease-in-out 3s infinite;
+}
+
+@keyframes heartPulse {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.5); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.3); }
+  100% { opacity: 0; transform: translateX(-50%) scale(0.5) translateY(-20px); }
+}
+
+/* Replay button */
+.replay-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 100;
+  background: rgba(255,107,157,0.3);
+  border: 2px solid #ff6b9d;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.3s;
+  opacity: 0;
+  animation: fadeIn 1s ease-out 5s forwards;
+}
+
+.replay-btn:hover {
+  background: rgba(255,107,157,0.6);
+  transform: scale(1.05);
+}
+
+/* Music notes */
+.music-notes {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  font-size: 1.5em;
+  opacity: 0;
+  animation: fadeIn 1s ease-out 4s forwards;
+}
+
+.music-note {
+  display: inline-block;
+  animation: noteFloat 2s ease-in-out infinite;
+  margin: 0 5px;
+}
+
+.music-note:nth-child(2) { animation-delay: 0.5s; }
+.music-note:nth-child(3) { animation-delay: 1s; }
+
+@keyframes noteFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<div class="text-container">
+  <div class="main-text" id="mainText"></div>
+  <div class="subtitle">~ forever and always ~</div>
+</div>
+
+<div class="character-scene">
+  <div class="love-heart">&#10084;</div>
+
+  <div class="sparkle"></div>
+  <div class="sparkle"></div>
+  <div class="sparkle"></div>
+  <div class="sparkle"></div>
+  <div class="sparkle"></div>
+
+  <div class="person">
+    <div class="head"></div>
+    <div class="shoulders">
+      <div class="torso"></div>
+      <div class="arm-left"></div>
+      <div class="arm-right">
+        <div class="bouquet">
+          <div class="flowers-row">
+            <div class="flower">
+              <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+              <div class="petal"></div><div class="petal"></div><div class="center"></div>
+            </div>
+            <div class="flower">
+              <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+              <div class="petal"></div><div class="petal"></div><div class="center"></div>
+            </div>
+            <div class="flower">
+              <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+              <div class="petal"></div><div class="petal"></div><div class="center"></div>
+            </div>
+          </div>
+          <div class="stems"></div>
+          <div class="wrap"></div>
+        </div>
+      </div>
+    </div>
+    <div class="legs">
+      <div class="leg leg-left"></div>
+      <div class="leg leg-right"></div>
+    </div>
+  </div>
+</div>
+
+<div class="music-notes">
+  <span class="music-note">&#9835;</span>
+  <span class="music-note">&#9834;</span>
+  <span class="music-note">&#9833;</span>
+</div>
+
+<button class="replay-btn" onclick="location.reload()">&#9654; Replay</button>
+
+<script>
+// Animated text - letter by letter
+const text = "I Love U Miss Tea";
+const mainText = document.getElementById('mainText');
+let html = '';
+for (let i = 0; i < text.length; i++) {
+  const delay = 0.5 + i * 0.12;
+  if (text[i] === ' ') {
+    html += ' ';
+  } else {
+    html += `<span class="letter" style="animation-delay:${delay}s">${text[i]}</span>`;
+  }
+}
+mainText.innerHTML = html;
+
+// Floating hearts background
+const heartsBg = document.getElementById('heartsBg');
+const heartSymbols = ['❤', '💕', '💖', '🌸', '✨', '💗'];
+
+function createHeart() {
+  const heart = document.createElement('div');
+  heart.className = 'heart-float';
+  heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+  heart.style.left = Math.random() * 100 + '%';
+  heart.style.fontSize = (Math.random() * 20 + 12) + 'px';
+  heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+  heart.style.animationDelay = Math.random() * 2 + 's';
+  heartsBg.appendChild(heart);
+  setTimeout(() => heart.remove(), 12000);
+}
+
+setInterval(createHeart, 400);
+for (let i = 0; i < 15; i++) {
+  setTimeout(createHeart, i * 200);
+}
+</script>
+</body>
+</html>
