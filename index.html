@@ -38,7 +38,6 @@ body {
 
 .character-scene { z-index: 10; position: relative; margin-top: 10px; }
 
-/* Whole character slides in */
 .person-group {
   opacity: 0;
   animation: slideIn 1.5s ease-out 0.5s forwards;
@@ -48,7 +47,6 @@ body {
   100% { transform: translateX(0); opacity: 1; }
 }
 
-/* Right arm raises up */
 .arm-right {
   transform-origin: 175px 135px;
   animation: raiseArm 0.8s ease-out 2.2s forwards;
@@ -58,7 +56,6 @@ body {
   100% { transform: rotate(-45deg); }
 }
 
-/* Bouquet pops in (separate from arm transform) */
 .bouquet-inner {
   opacity: 0;
   animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 2.8s forwards;
@@ -68,7 +65,6 @@ body {
   100% { opacity: 1; transform: scale(1); }
 }
 
-/* Heart above head */
 .heart-above {
   opacity: 0;
   animation: heartPulse 1.5s ease-in-out 3.2s infinite;
@@ -79,7 +75,6 @@ body {
   100% { opacity: 0; transform: scale(0.7); }
 }
 
-/* Sparkles */
 .sparkle { opacity: 0; animation: twinkle 1.8s ease-in-out infinite; }
 .sparkle:nth-child(1) { animation-delay: 3s; }
 .sparkle:nth-child(2) { animation-delay: 3.4s; }
@@ -91,7 +86,6 @@ body {
   50% { opacity: 1; transform: scale(1); }
 }
 
-/* Gentle sway */
 .body-sway {
   transform-origin: 150px 280px;
   animation: sway 3s ease-in-out 2s infinite alternate;
@@ -142,70 +136,70 @@ body {
   <g class="person-group">
    <g class="body-sway">
 
-    <!-- === BOY CHARACTER (black hair) === -->
+    <!-- === BOY - black hair, ears visible, white shirt, long pants === -->
 
-    <!-- Hair back -->
-    <ellipse cx="150" cy="75" rx="32" ry="35" fill="#1a1a1a"/>
+    <!-- Hair back (behind head, short) -->
+    <ellipse cx="150" cy="74" rx="30" ry="32" fill="#1a1a1a"/>
+
+    <!-- Ears (drawn before head so head overlaps, but hair is behind) -->
+    <ellipse cx="120" cy="84" rx="6" ry="9" fill="#ffd5a0" stroke="#e8b878" stroke-width="1"/>
+    <ellipse cx="180" cy="84" rx="6" ry="9" fill="#ffd5a0" stroke="#e8b878" stroke-width="1"/>
 
     <!-- Head -->
     <ellipse cx="150" cy="82" rx="28" ry="30" fill="#ffe0bd"/>
 
-    <!-- Hair top (short boy cut) -->
-    <path d="M118,72 Q125,45 150,42 Q175,45 182,72 Q178,58 165,52 Q150,48 135,52 Q122,58 118,72Z" fill="#1a1a1a"/>
-    <!-- Side hair -->
-    <path d="M118,72 Q116,80 118,88" stroke="#1a1a1a" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <path d="M182,72 Q184,80 182,88" stroke="#1a1a1a" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- Hair top (short spiky boy cut, ears exposed) -->
+    <path d="M122,70 Q130,46 150,43 Q170,46 178,70 Q174,55 162,49 Q150,45 138,49 Q126,55 122,70Z" fill="#1a1a1a"/>
+    <!-- Fringe -->
+    <path d="M125,68 Q132,58 140,62 Q145,55 150,58 Q155,55 160,62 Q168,58 175,68 Q170,62 163,60 Q155,56 150,60 Q145,56 137,60 Q130,62 125,68Z" fill="#111"/>
 
     <!-- Blush -->
-    <ellipse cx="132" cy="92" rx="6" ry="3.5" fill="#ffb3b3" opacity="0.4"/>
-    <ellipse cx="168" cy="92" rx="6" ry="3.5" fill="#ffb3b3" opacity="0.4"/>
+    <ellipse cx="133" cy="93" rx="6" ry="3.5" fill="#ffb3b3" opacity="0.4"/>
+    <ellipse cx="167" cy="93" rx="6" ry="3.5" fill="#ffb3b3" opacity="0.4"/>
 
     <!-- Eyes -->
-    <ellipse cx="138" cy="82" rx="3.5" ry="4.5" fill="#222"/>
-    <ellipse cx="162" cy="82" rx="3.5" ry="4.5" fill="#222"/>
-    <circle cx="139.5" cy="80" r="1.5" fill="#fff"/>
-    <circle cx="163.5" cy="80" r="1.5" fill="#fff"/>
+    <ellipse cx="138" cy="83" rx="3.5" ry="4.5" fill="#222"/>
+    <ellipse cx="162" cy="83" rx="3.5" ry="4.5" fill="#222"/>
+    <circle cx="139.5" cy="81" r="1.5" fill="#fff"/>
+    <circle cx="163.5" cy="81" r="1.5" fill="#fff"/>
 
     <!-- Eyebrows -->
-    <path d="M132,74 Q138,71 144,74" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <path d="M156,74 Q162,71 168,74" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M132,75 Q138,72 144,75" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M156,75 Q162,72 168,75" stroke="#1a1a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
 
     <!-- Smile -->
-    <path d="M142,95 Q150,102 158,95" stroke="#e74c3c" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M142,96 Q150,103 158,96" stroke="#e74c3c" stroke-width="2" fill="none" stroke-linecap="round"/>
 
     <!-- Neck -->
     <rect x="145" y="110" width="10" height="12" fill="#ffe0bd"/>
 
-    <!-- Body (T-shirt) -->
-    <path d="M122,122 L118,225 L182,225 L178,122 Q150,115 122,122Z" fill="#4a90d9"/>
-    <!-- Shirt design (small star) -->
-    <text x="150" y="175" text-anchor="middle" font-size="18" fill="#fff" opacity="0.6">★</text>
+    <!-- Body (WHITE shirt) -->
+    <path d="M122,122 L118,225 L182,225 L178,122 Q150,115 122,122Z" fill="#f5f5f5" stroke="#ddd" stroke-width="1"/>
+    <!-- Collar -->
+    <path d="M136,122 L150,136 L164,122" stroke="#ccc" stroke-width="2" fill="none"/>
 
-    <!-- Left arm (natural, hanging) -->
+    <!-- Left arm -->
     <path d="M122,130 Q112,170 115,205" stroke="#ffe0bd" stroke-width="12" fill="none" stroke-linecap="round"/>
     <circle cx="115" cy="207" r="7" fill="#ffe0bd"/>
 
-    <!-- Right arm (raises to offer flowers) -->
+    <!-- Right arm (raises with flowers) -->
     <g class="arm-right">
       <path d="M178,130 Q195,135 198,108" stroke="#ffe0bd" stroke-width="12" fill="none" stroke-linecap="round"/>
       <circle cx="199" cy="105" r="7" fill="#ffe0bd"/>
 
-      <!-- Bouquet (outer group = position via translate, inner = animation) -->
+      <!-- Bouquet -->
       <g transform="translate(199, 62)">
         <g class="bouquet-inner">
-          <!-- Wrapping -->
           <path d="M-13,20 L-7,42 L7,42 L13,20 Z" fill="#a8e6cf" stroke="#7bc8a4" stroke-width="1"/>
-          <!-- Ribbon bow -->
           <ellipse cx="-4" cy="30" rx="5" ry="3" fill="#ff6b9d"/>
           <ellipse cx="4" cy="30" rx="5" ry="3" fill="#ff6b9d"/>
           <circle cx="0" cy="30" r="2" fill="#ff4757"/>
 
-          <!-- Stems -->
           <line x1="-1" y1="20" x2="-8" y2="-2" stroke="#27ae60" stroke-width="2.5" stroke-linecap="round"/>
           <line x1="0" y1="20" x2="0" y2="-8" stroke="#27ae60" stroke-width="2.5" stroke-linecap="round"/>
           <line x1="1" y1="20" x2="9" y2="0" stroke="#27ae60" stroke-width="2.5" stroke-linecap="round"/>
 
-          <!-- Flower 1 (left) pink -->
+          <!-- Flower 1 pink -->
           <circle cx="-11" cy="-6" r="5" fill="#ff85a2"/>
           <circle cx="-5" cy="-6" r="5" fill="#ff85a2"/>
           <circle cx="-11" cy="-13" r="5" fill="#ff85a2"/>
@@ -213,7 +207,7 @@ body {
           <circle cx="-8" cy="-1" r="5" fill="#ff85a2"/>
           <circle cx="-8" cy="-9.5" r="4" fill="#ffd700"/>
 
-          <!-- Flower 2 (center) red -->
+          <!-- Flower 2 red -->
           <circle cx="-4" cy="-14" r="5" fill="#ff4757"/>
           <circle cx="4" cy="-14" r="5" fill="#ff4757"/>
           <circle cx="-4" cy="-21" r="5" fill="#ff4757"/>
@@ -221,7 +215,7 @@ body {
           <circle cx="0" cy="-10" r="5" fill="#ff4757"/>
           <circle cx="0" cy="-17" r="4" fill="#ffd700"/>
 
-          <!-- Flower 3 (right) light pink -->
+          <!-- Flower 3 light pink -->
           <circle cx="5" cy="-4" r="5" fill="#ffb3c6"/>
           <circle cx="12" cy="-4" r="5" fill="#ffb3c6"/>
           <circle cx="5" cy="-11" r="5" fill="#ffb3c6"/>
@@ -236,16 +230,13 @@ body {
       </g>
     </g>
 
-    <!-- Legs (shorts + legs) -->
-    <rect x="130" y="225" width="16" height="25" rx="4" fill="#34495e"/>
-    <rect x="154" y="225" width="16" height="25" rx="4" fill="#34495e"/>
-    <!-- Lower legs -->
-    <rect x="132" y="248" width="12" height="30" rx="5" fill="#ffe0bd"/>
-    <rect x="156" y="248" width="12" height="30" rx="5" fill="#ffe0bd"/>
+    <!-- Long pants (dark) -->
+    <rect x="130" y="225" width="16" height="50" rx="5" fill="#2c3e50"/>
+    <rect x="154" y="225" width="16" height="50" rx="5" fill="#2c3e50"/>
 
     <!-- Shoes -->
-    <ellipse cx="138" cy="280" rx="11" ry="6" fill="#e74c3c"/>
-    <ellipse cx="162" cy="280" rx="11" ry="6" fill="#e74c3c"/>
+    <ellipse cx="138" cy="278" rx="11" ry="6" fill="#333"/>
+    <ellipse cx="162" cy="278" rx="11" ry="6" fill="#333"/>
    </g>
   </g>
 </svg>
