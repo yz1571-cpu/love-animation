@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Sweden to China - Fly To You</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://d3js.org/topojson.v3.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #0a1628; width: 100vw; height: 100vh; overflow: hidden; font-family: 'Georgia', serif; }
+#world-map { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.land { fill: #1a3a5c; stroke: #2a5a8c; stroke-width: 0.5; }
+.country-border { fill: none; stroke: #2a5a8c; stroke-width: 0.3; }
+.graticule { fill: none; stroke: #152238; stroke-width: 0.3; }
+.loc-marker { opacity: 0; transition: opacity 0.8s; }
+.loc-marker.show { opacity: 1; }
+.marker-pulse { animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { r: 4; opacity: 0.8; } 50% { r: 8; opacity: 0.3; } }
+.marker-label { font-size: 10px; fill: #fff; font-family: Georgia, serif; text-anchor: middle; }
+.flight-path { fill: none; stroke-width: 2; stroke-dasharray: 8,4; opacity: 0; }
+.flight-path.girl { stroke: #ff6b9d; }
+.flight-path.boy { stroke: #64b5f6; }
+.flight-path.show { opacity: 0.8; }
+.airplane { opacity: 0; transition: opacity 0.3s; }
+.airplane.show { opacity: 1; }
+#meeting-scene { opacity: 0; transition: opacity 1.5s; }
+#meeting-scene.show { opacity: 1; }
+#title-text { position: absolute; top: 5%; left: 50%; transform: translateX(-50%); z-index: 30; text-align: center; opacity: 0; transition: opacity 1.5s; }
+#title-text.show { opacity: 1; }
+#title-text h1 { font-size: 2.8em; color: #fff; text-shadow: 0 0 20px #ff6b9d, 0 0 40px #ff6b9d; letter-spacing: 3px; }
+#title-text p { font-size: 1.1em; color: #ffb3c6; margin-top: 10px; opacity: 0; animation: fadeIn 2s ease-out 1s forwards; }
+@keyframes fadeIn { to { opacity: 1; } }
+.float-heart { position: absolute; font-size: 18px; opacity: 0; animation: floatUp 4s ease-out forwards; }
+@keyframes floatUp { 0% { opacity: 0.8; transform: translateY(0) scale(0.5); } 50% { opacity: 1; transform: translateY(-60px) scale(1.2); } 100% { opacity: 0; transform: translateY(-150px) scale(0.3); } }
+.replay-btn { position: fixed; bottom: 25px; right: 25px; z-index: 100; background: rgba(255,107,157,0.25); border: 2px solid #ff6b9d; color: #fff; padding: 10px 22px; border-radius: 25px; cursor: pointer; font-size: 14px; pointer-events: all; transition: all 0.3s; opacity: 0; animation: fadeIn 1s ease-out 22s forwards; }
+.replay-btn:hover { background: rgba(255,107,157,0.5); transform: scale(1.05); }
+#phase-label { position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%); z-index: 25; color: #ffb3c6; font-size: 1.1em; text-align: center; opacity: 0; transition: opacity 0.8s; }
+#phase-label.show { opacity: 1; }
+</style>
+</head>
+<body>
+<svg id="world-map"></svg>
+<div id="title-text">
+  <h1>From Sweden to China</h1>
+  <p>~ across the world, to see you ~</p>
+</div>
+<div id="phase-label"></div>
+<button class="replay-btn" onclick="location.reload()">&#9654; Replay</button>
+
+<script>
+const CITIES = {
+  helsingborg: [12.69, 56.05],
+  shanghai: [121.47, 31.23],
+  tianjin: [117.20, 39.08],
+  helsinki: [24.94, 60.17],
+  washington: [-77.04, 38.90],
+  beijing: [116.40, 39.90]
+};
+
+const W = window.innerWidth, H = window.innerHeight;
+const svg = d3.select("#world-map").attr("width", W).attr("height", H);
+const proj = d3.geoNaturalEarth1().scale(W / 5.5).translate([W / 2, H / 2]);
+const geoPath = d3.geoPath().projection(proj);
+
+svg.append("path").datum(d3.geoGraticule10()).attr("class", "graticule").attr("d", geoPath);
+
+d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(world => {
+  const countries = topojson.feature(world, world.objects.countries);
+  svg.selectAll(".land").data(countries.features).enter().append("path").attr("class", "land").attr("d", geoPath);
+  svg.append("path").datum(topojson.mesh(world, world.objects.countries, (a, b) => a !== b)).attr("class", "country-border").attr("d", geoPath);
+  startAnimation();
+});
+
+function addMarker(lonlat, label, color) {
+  const [x, y] = proj(lonlat);
+  const g = svg.append("g").attr("class", "loc-marker");
+  g.append("circle").attr("cx", x).attr("cy", y).attr("r", 5).attr("fill", color).attr("class", "marker-pulse");
+  g.append("circle").attr("cx", x).attr("cy", y).attr("r", 3).attr("fill", color);
+  g.append("text").attr("class", "marker-label").attr("x", x).attr("y", y - 14).text(label);
+  setTimeout(() => g.classed("show", true), 50);
+}
+
+function flyLeg(from, to, cls, duration, cb) {
+  const interp = d3.geoInterpolate(from, to);
+  const pts = []; for (let t = 0; t <= 1; t += 0.01) pts.push(interp(t));
+  const lineGen = d3.line().x(d => proj(d)[0]).y(d => proj(d)[1]).curve(d3.curveBasis);
+  const arcPath = svg.append("path").datum(pts).attr("class", `flight-path ${cls}`).attr("d", lineGen);
+  const totalLen = arcPath.node().getTotalLength();
+  arcPath.attr("stroke-dasharray", totalLen).attr("stroke-dashoffset", totalLen).classed("show", true)
+    .transition().duration(duration).ease(d3.easeLinear).attr("stroke-dashoffset", 0);
+
+  const airplane = svg.append("g").attr("class", "airplane").classed("show", true);
+  airplane.append("text").attr("text-anchor", "middle").attr("dominant-baseline", "central").attr("font-size", "20px")
+    .text("✈");
+  // Hair color indicator
+  airplane.append("circle").attr("cx", -7).attr("cy", -12).attr("r", 5)
+    .attr("fill", cls === "girl" ? "#f0c040" : "#1a1a1a");
+
+  const start = Date.now();
+  (function tick() {
+    const t = Math.min((Date.now() - start) / duration, 1);
+    const e = d3.easeCubicInOut(t);
+    const p = arcPath.node().getPointAtLength(e * totalLen);
+    const nt = Math.min(t + 0.01, 1);
+    const np = arcPath.node().getPointAtLength(nt * totalLen);
+    const a = Math.atan2(np.y - p.y, np.x - p.x) * 180 / Math.PI;
+    airplane.attr("transform", `translate(${p.x},${p.y}) rotate(${a})`);
+    if (t < 1) requestAnimationFrame(tick);
+    else { airplane.remove(); if (cb) cb(); }
+  })();
+}
+
+function showLabel(text) {
+  const el = document.getElementById("phase-label");
+  if (!text) { el.classList.remove("show"); return; }
+  el.textContent = text; el.classList.remove("show");
+  setTimeout(() => el.classList.add("show"), 50);
+}
+
+function startAnimation() {
+  const C = CITIES;
+  // Phase 1: All markers
+  setTimeout(() => {
+    addMarker(C.helsingborg, "Helsingborg 🇸🇪", "#ff6b9d");
+    addMarker(C.shanghai, "Shanghai", "#ffa726");
+    addMarker(C.tianjin, "Tianjin 🇨🇳", "#64b5f6");
+    addMarker(C.helsinki, "Helsinki 🇫🇮", "#64b5f6");
+    addMarker(C.washington, "Washington DC 🇺🇸", "#64b5f6");
+    addMarker(C.beijing, "Beijing 🇨🇳", "#e040fb");
+    showLabel("Two journeys, one destination...");
+  }, 800);
+
+  // === BOY: Tianjin → Helsinki → Washington DC → Beijing ===
+  // Leg 1: Tianjin → Helsinki
+  setTimeout(() => {
+    showLabel("Boy: Tianjin → Helsinki ✈");
+    flyLeg(C.tianjin, C.helsinki, "boy", 3500);
+  }, 2500);
+  // Leg 2: Helsinki → Washington DC
+  setTimeout(() => {
+    showLabel("Boy: Helsinki → Washington DC ✈");
+    flyLeg(C.helsinki, C.washington, "boy", 4000);
+  }, 6500);
+  // Leg 3: Washington DC → Beijing
+  setTimeout(() => {
+    showLabel("Boy: Washington DC → Beijing ✈");
+    flyLeg(C.washington, C.beijing, "boy", 4500);
+  }, 11000);
+
+  // === GIRL: Helsingborg → Shanghai → Beijing ===
+  // Leg 1: Helsingborg → Shanghai (starts after boy leg 1)
+  setTimeout(() => {
+    showLabel("Girl: Helsingborg → Shanghai ✈");
+    flyLeg(C.helsingborg, C.shanghai, "girl", 4000);
+  }, 7500);
+  // Leg 2: Shanghai → Beijing
+  setTimeout(() => {
+    showLabel("Girl: Shanghai → Beijing ✈");
+    flyLeg(C.shanghai, C.beijing, "girl", 2500);
+  }, 12500);
+
+  // Both arrive ~15.5s
+  // Phase: Meeting
+  setTimeout(() => {
+    showMeetingScene(proj(C.beijing));
+    showLabel("");
+  }, 16500);
+
+  setTimeout(() => {
+    document.getElementById("title-text").classList.add("show");
+    spawnHearts(...proj(C.beijing));
+  }, 18000);
+}
+
+function showMeetingScene(bPos) {
+  d3.selectAll(".airplane").classed("show", false);
+  const cx = bPos[0], cy = bPos[1] - 30;
+  const g = svg.append("g").attr("id", "meeting-scene").attr("transform", `translate(${cx - 60}, ${cy - 80})`);
+  const sc = 0.42;
+
+  // === BOY ===
+  const boy = g.append("g").attr("transform", `scale(${sc})`);
+  boy.append("ellipse").attr("cx",60).attr("cy",74).attr("rx",22).attr("ry",24).attr("fill","#1a1a1a");
+  boy.append("ellipse").attr("cx",38).attr("cy",84).attr("rx",5).attr("ry",7).attr("fill","#ffd5a0").attr("stroke","#e8b878").attr("stroke-width",1);
+  boy.append("ellipse").attr("cx",82).attr("cy",84).attr("rx",5).attr("ry",7).attr("fill","#ffd5a0").attr("stroke","#e8b878").attr("stroke-width",1);
+  boy.append("ellipse").attr("cx",60).attr("cy",82).attr("rx",22).attr("ry",24).attr("fill","#ffe0bd");
+  boy.append("path").attr("d","M38,80 Q36,62 44,52 Q52,46 60,46 Q68,46 76,52 Q84,62 82,80 L80,76 L76,80 L72,74 L68,79 L64,73 L60,78 L56,72 L52,78 L48,73 L44,79 L40,74 L38,80Z").attr("fill","#1a1a1a");
+  boy.append("ellipse").attr("cx",50).attr("cy",83).attr("rx",3).attr("ry",4).attr("fill","#222");
+  boy.append("ellipse").attr("cx",70).attr("cy",83).attr("rx",3).attr("ry",4).attr("fill","#222");
+  boy.append("circle").attr("cx",51.5).attr("cy",81).attr("r",1.3).attr("fill","#fff");
+  boy.append("circle").attr("cx",71.5).attr("cy",81).attr("r",1.3).attr("fill","#fff");
+  boy.append("path").attr("d","M44,76 Q50,73 56,76").attr("stroke","#1a1a1a").attr("stroke-width",1.8).attr("fill","none").attr("stroke-linecap","round");
+  boy.append("path").attr("d","M64,76 Q70,73 76,76").attr("stroke","#1a1a1a").attr("stroke-width",1.8).attr("fill","none").attr("stroke-linecap","round");
+  boy.append("ellipse").attr("cx",44).attr("cy",93).attr("rx",5).attr("ry",3).attr("fill","#ffb3b3").attr("opacity",0.4);
+  boy.append("ellipse").attr("cx",76).attr("cy",93).attr("rx",5).attr("ry",3).attr("fill","#ffb3b3").attr("opacity",0.4);
+  boy.append("path").attr("d","M52,96 Q60,103 68,96").attr("stroke","#e74c3c").attr("stroke-width",1.8).attr("fill","none").attr("stroke-linecap","round");
+  boy.append("rect").attr("x",55).attr("y",104).attr("width",10).attr("height",10).attr("fill","#ffe0bd");
+  boy.append("path").attr("d","M35,114 L32,200 L88,200 L85,114 Q60,108 35,114Z").attr("fill","#f5f5f5").attr("stroke","#ddd").attr("stroke-width",1);
+  boy.append("path").attr("d","M48,114 L60,126 L72,114").attr("stroke","#ccc").attr("stroke-width",1.5).attr("fill","none");
+  boy.append("path").attr("d","M35,122 Q26,155 30,185").attr("stroke","#ffe0bd").attr("stroke-width",10).attr("fill","none").attr("stroke-linecap","round");
+  boy.append("path").attr("d","M85,122 Q100,130 105,118").attr("stroke","#ffe0bd").attr("stroke-width",10).attr("fill","none").attr("stroke-linecap","round");
+  boy.append("circle").attr("cx",106).attr("cy",115).attr("r",6).attr("fill","#ffe0bd");
+  boy.append("rect").attr("x",40).attr("y",200).attr("width",14).attr("height",40).attr("rx",5).attr("fill","#2c3e50");
+  boy.append("rect").attr("x",66).attr("y",200).attr("width",14).attr("height",40).attr("rx",5).attr("fill","#2c3e50");
+  boy.append("ellipse").attr("cx",47).attr("cy",243).attr("rx",9).attr("ry",5).attr("fill","#333");
+  boy.append("ellipse").attr("cx",73).attr("cy",243).attr("rx",9).attr("ry",5).attr("fill","#333");
+
+  // === GIRL (lower hair) ===
+  const girl = g.append("g").attr("transform", `translate(100, 0) scale(${sc})`);
+  // Hair back - flat against head
+  girl.append("path").attr("d","M32,74 Q28,64 33,54 Q42,48 55,47 Q68,48 77,54 Q82,64 78,74 L80,118 Q78,126 74,122 L74,74 L36,74 L36,122 Q32,126 30,118Z").attr("fill","#f0c040");
+  // Head
+  girl.append("ellipse").attr("cx",55).attr("cy",82).attr("rx",22).attr("ry",24).attr("fill","#ffe8d0");
+  // Hair front - low bangs close to head
+  girl.append("path").attr("d","M35,78 Q33,64 39,56 Q48,50 55,49 Q62,50 71,56 Q77,64 75,78 L73,74 L70,78 L67,73 L64,77 L61,72 L58,76 L55,72 L52,77 L49,73 L46,78 L43,73 L40,78 L37,74Z").attr("fill","#f0c040");
+  // Side hair
+  girl.append("path").attr("d","M35,78 Q30,100 33,126").attr("stroke","#e0b030").attr("stroke-width",7).attr("fill","none").attr("stroke-linecap","round");
+  girl.append("path").attr("d","M75,78 Q80,100 77,126").attr("stroke","#e0b030").attr("stroke-width",7).attr("fill","none").attr("stroke-linecap","round");
+  // Hair shine
+  girl.append("path").attr("d","M46,54 Q48,64 47,74").attr("stroke","#ffe680").attr("stroke-width",1.5).attr("fill","none");
+  girl.append("path").attr("d","M64,54 Q62,64 63,74").attr("stroke","#ffe680").attr("stroke-width",1.5).attr("fill","none");
+  // Blue eyes
+  girl.append("ellipse").attr("cx",45).attr("cy",83).attr("rx",4).attr("ry",5).attr("fill","#fff");
+  girl.append("ellipse").attr("cx",65).attr("cy",83).attr("rx",4).attr("ry",5).attr("fill","#fff");
+  girl.append("ellipse").attr("cx",45).attr("cy",84).attr("rx",2.8).attr("ry",3.5).attr("fill","#4a90d9");
+  girl.append("ellipse").attr("cx",65).attr("cy",84).attr("rx",2.8).attr("ry",3.5).attr("fill","#4a90d9");
+  girl.append("circle").attr("cx",44).attr("cy",82).attr("r",1).attr("fill","#fff");
+  girl.append("circle").attr("cx",64).attr("cy",82).attr("r",1).attr("fill","#fff");
+  // Eyelashes
+  girl.append("path").attr("d","M40,78 Q45,76 50,78").attr("stroke","#8b6914").attr("stroke-width",1.2).attr("fill","none").attr("stroke-linecap","round");
+  girl.append("path").attr("d","M60,78 Q65,76 70,78").attr("stroke","#8b6914").attr("stroke-width",1.2).attr("fill","none").attr("stroke-linecap","round");
+  // Blush
+  girl.append("ellipse").attr("cx",39).attr("cy",93).attr("rx",5).attr("ry",3).attr("fill","#ffb3b3").attr("opacity",0.5);
+  girl.append("ellipse").attr("cx",71).attr("cy",93).attr("rx",5).attr("ry",3).attr("fill","#ffb3b3").attr("opacity",0.5);
+  // Smile
+  girl.append("path").attr("d","M47,96 Q55,103 63,96").attr("stroke","#e74c3c").attr("stroke-width",1.8).attr("fill","none").attr("stroke-linecap","round");
+  // Neck
+  girl.append("rect").attr("x",50).attr("y",104).attr("width",10).attr("height",10).attr("fill","#ffe8d0");
+  // Dress
+  girl.append("path").attr("d","M35,114 L25,220 L85,220 L75,114 Q55,108 35,114Z").attr("fill","#a8d8ea").attr("stroke","#7bc0d8").attr("stroke-width",1);
+  girl.append("path").attr("d","M48,114 L55,120 L62,114").attr("stroke","#ff85a2").attr("stroke-width",1.5).attr("fill","none");
+  girl.append("circle").attr("cx",55).attr("cy",122).attr("r",3).attr("fill","#ff85a2");
+  // Arms
+  girl.append("path").attr("d","M35,122 Q18,130 12,118").attr("stroke","#ffe8d0").attr("stroke-width",9).attr("fill","none").attr("stroke-linecap","round");
+  girl.append("circle").attr("cx",11).attr("cy",115).attr("r",5.5).attr("fill","#ffe8d0");
+  girl.append("path").attr("d","M75,122 Q82,155 78,185").attr("stroke","#ffe8d0").attr("stroke-width",9).attr("fill","none").attr("stroke-linecap","round");
+  // Legs
+  girl.append("rect").attr("x",38).attr("y",220).attr("width",11).attr("height",25).attr("rx",4).attr("fill","#ffe8d0");
+  girl.append("rect").attr("x",61).attr("y",220).attr("width",11).attr("height",25).attr("rx",4).attr("fill","#ffe8d0");
+  // Shoes
+  girl.append("ellipse").attr("cx",43).attr("cy",248).attr("rx",8).attr("ry",4.5).attr("fill","#ff85a2");
+  girl.append("ellipse").attr("cx",67).attr("cy",248).attr("rx",8).attr("ry",4.5).attr("fill","#ff85a2");
+
+  // Heart
+  g.append("path")
+    .attr("d","M55,55 C55,48 47,43 42,48 C37,53 42,60 55,68 C68,60 73,53 68,48 C63,43 55,48 55,55Z")
+    .attr("fill","#ff6b9d").attr("opacity",0)
+    .transition().delay(800).duration(1000).attr("opacity",0.9);
+
+  [[20,30],[130,25],[10,90],[140,85],[75,20]].forEach((sp, i) => {
+    g.append("circle").attr("cx",sp[0]).attr("cy",sp[1]).attr("r",2.5).attr("fill","#ffd700").attr("opacity",0)
+      .transition().delay(1200+i*200).duration(600).attr("opacity",1)
+      .transition().duration(800).attr("opacity",0)
+      .transition().delay(400).duration(800).attr("opacity",1);
+  });
+  setTimeout(() => g.classed("show", true), 50);
+}
+
+function spawnHearts(cx, cy) {
+  const hearts = ['❤️','💕','💖','🌸','✨','💗','💘'];
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => {
+      const h = document.createElement("div");
+      h.className = "float-heart";
+      h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      h.style.left = (cx - 60 + Math.random() * 120) + "px";
+      h.style.top = (cy - 20 + Math.random() * 40) + "px";
+      h.style.fontSize = (14 + Math.random() * 16) + "px";
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 4500);
+    }, i * 300);
+  }
+}
+
+setInterval(() => {
+  const b = proj(CITIES.beijing);
+  if (b) {
+    const h = document.createElement("div");
+    h.className = "float-heart";
+    h.textContent = ['❤️','💕','💖','✨'][Math.floor(Math.random()*4)];
+    h.style.left = (b[0] - 40 + Math.random() * 80) + "px";
+    h.style.top = (b[1] - 60 + Math.random() * 30) + "px";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 4500);
+  }
+}, 800);
+</script>
+</body>
+</html>
